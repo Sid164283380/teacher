@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Paper 1 — Teacher Console</title>
+<style>
+/* ============================================================
+   TEACHER CONSOLE — IB DP English A Paper 1
+   Compose a paper, publish it to Drive, collect responses.
+   ============================================================ */
+:root{
+  --ib-mark:#1b9ad6;
+  --blue:#3d6cab; --blue-hover:#2f5a92; --blue-head:#2b6cab;
+  --blue-soft:#eef4fa; --blue-line:#a8c0da; --focus-blue:#1a73c7;
+  --ink:#222222; --ink-soft:#454545; --ink-faint:#767676;
+  --line:#cfcfcf; --line-soft:#e4e4e4; --surface:#ffffff; --shade:#fafafa;
+  --amber-bg:#fdf3d7; --amber-ink:#8a5a00; --amber-line:#e8c468;
+  --danger:#b3261e; --ok:#2d7a4b;
+  --sans:Arial,Helvetica,"Liberation Sans",sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --radius:3px;
+}
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+body{
+  margin:0;font-family:var(--sans);font-size:15px;line-height:1.5;color:var(--ink);
+  background:var(--surface);-webkit-font-smoothing:antialiased;min-height:100vh;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+.spacer{flex:1 1 auto;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  display:flex;align-items:center;gap:16px;padding:0 20px;height:60px;background:var(--surface);
+  border-bottom:1px solid var(--line);box-shadow:none;position:sticky;top:0;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;}
+.brand-title{font-size:14px;font-weight:700;color:var(--blue-head);white-space:nowrap;}
+.brand-sub{font-size:11.5px;color:var(--ink-faint);}
+.ib-mark{
+  flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--ib-mark);
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  font-weight:700;font-size:17px;letter-spacing:-.04em;line-height:1;
+}
+.q-icon{
+  position:relative;flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+  border:2.5px solid var(--blue);background:#fff;display:flex;align-items:center;
+  justify-content:center;font-size:13px;font-weight:700;color:var(--blue);line-height:1;
+}
+.q-icon::before{content:"";position:absolute;left:-3px;top:-3px;width:11px;height:11px;background:var(--blue);border-radius:2px 0 0 0;}
+.q-icon.filled{background:var(--blue);color:#fff;}
+
+.maintabs{display:flex;gap:2px;}
+.maintabs button{
+  border:0;border-bottom:2.5px solid transparent;background:transparent;padding:9px 15px;
+  font-size:13.5px;font-weight:600;color:var(--ink-soft);
+}
+.maintabs button:hover{color:var(--blue-head);background:var(--blue-soft);}
+.maintabs button[aria-current="true"]{color:var(--blue-head);border-bottom-color:var(--blue);}
+
+#teacherName{
+  width:132px;font-family:inherit;font-size:13px;color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--radius);padding:7px 10px;background:var(--surface);
+}
+#teacherName:focus{outline:none;border:2px solid var(--focus-blue);padding:6px 9px;}
+.conn{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-faint);padding:5px 11px;border:1px solid var(--line);border-radius:999px;}
+.conn .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-faint);}
+.conn.on .dot{background:var(--ok);}
+.conn.on{color:var(--ok);border-color:#bcdcc8;background:#f2f9f5;}
+.conn.off .dot{background:var(--amber-ink);}
+.conn.off{color:var(--amber-ink);border-color:var(--amber-line);background:var(--amber-bg);}
+
+/* ---------- Layout ---------- */
+.wrap{width:min(860px,100%);margin:0 auto;padding:26px 20px 70px;}
+h1{margin:0 0 7px;font-size:28px;line-height:1.2;font-weight:700;color:var(--blue-head);}
+.lede{margin:0 0 22px;font-size:14.5px;color:var(--ink-soft);line-height:1.6;max-width:64ch;}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px;}
+.panel-head{display:flex;align-items:center;gap:11px;padding:12px 16px;border-bottom:1px solid var(--line-soft);background:var(--shade);border-radius:var(--radius) var(--radius) 0 0;}
+.panel-head h2{margin:0;font-size:15px;font-weight:700;color:var(--ink);}
+.panel-head .meta{font-size:12px;color:var(--ink-faint);}
+.panel-body{padding:18px;}
+.panel-foot{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:13px 18px;background:#fafbfc;border-top:1px solid var(--line-soft);border-radius:0 0 var(--radius) var(--radius);}
+.section-label{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line-soft);}
+.section-label.first{margin-top:0;}
+
+.btn{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:var(--radius);padding:8px 14px;font-size:14px;font-weight:700;}
+.btn:hover:not(:disabled){background:var(--blue-soft);}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn-primary{background:var(--blue);border:1px solid var(--blue);color:#fff;padding:9px 20px;font-size:13.5px;font-weight:600;}
+.btn-primary:hover:not(:disabled){background:var(--blue-head);border-color:var(--blue-head);}
+.btn-primary:disabled{opacity:.5;}
+.btn-danger{border-color:#e5b4b4;color:var(--danger);}
+.btn-danger:hover:not(:disabled){background:#fbeaea;border-color:#d99;color:var(--danger);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:13px;}
+.field label{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);}
+.field input,.field select,.field textarea{
+  font-family:inherit;font-size:14px;color:var(--ink);width:100%;
+  border:1px solid var(--line);border-radius:var(--radius);padding:9px 11px;background:#fff;
+}
+.field textarea{resize:vertical;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,75,135,.12);}
+.fieldnote{font-size:11.5px;color:var(--ink-faint);line-height:1.5;}
+.field-row{display:flex;gap:12px;}
+.field-row .field{flex:1 1 0;min-width:0;}
+.form-error{display:none;font-size:12.5px;color:var(--danger);margin:-4px 0 12px;}
+.form-error.show{display:block;}
+
+.segmented{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#f7f9fb;}
+.segmented button{border:0;background:transparent;padding:6px 13px;font-size:12.5px;font-weight:550;color:var(--ink-soft);}
+.segmented button + button{border-left:1px solid var(--line);}
+.segmented button:hover{background:#eef3f8;color:var(--blue-head);}
+.segmented button[aria-pressed="true"]{background:var(--blue);color:#fff;}
+
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px;}
+.preset{border:1px solid var(--line);background:#fff;border-radius:var(--radius);padding:10px 12px;text-align:left;line-height:1.35;}
+.preset:hover{border-color:#c3d4e5;background:var(--blue-soft);}
+.preset[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 0 0 0 1px var(--blue);}
+.preset b{display:block;font-size:13.5px;color:var(--blue-head);font-weight:700;}
+.preset span{font-size:11.5px;color:var(--ink-faint);}
+
+.switch-row{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;background:#f7f9fb;border-radius:var(--radius);margin-bottom:13px;}
+.switch-row input{margin-top:3px;accent-color:var(--blue);width:16px;height:16px;flex:0 0 auto;}
+.switch-row .t{display:block;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:3px;}
+.switch-row .s{display:block;font-size:12px;color:var(--ink-faint);line-height:1.5;}
+
+.code-box{
+  width:100%;min-height:84px;resize:vertical;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.5;
+  color:var(--ink-soft);word-break:break-all;border:1px solid var(--line);border-radius:var(--radius);
+  background:#f8fafb;padding:10px 12px;
+}
+.ok-note{display:none;align-items:center;gap:7px;margin-top:11px;padding:9px 13px;background:#e8f3ec;border:1px solid #bcdcc8;border-radius:var(--radius);color:var(--ok);font-size:12.5px;font-weight:550;}
+.ok-note.show{display:flex;}
+.warn-note{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:var(--radius);color:var(--amber-ink);font-size:12.5px;line-height:1.55;}
+.warn-note svg{flex:0 0 auto;margin-top:1px;}
+
+/* The join code, big enough to read from the back of a classroom */
+.bigcode{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:26px 20px;background:var(--blue-head);border-radius:6px;color:#fff;text-align:center;
+}
+.bigcode .lab{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72);font-weight:700;}
+.bigcode .val{font-size:52px;line-height:1;font-weight:700;letter-spacing:.17em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+.bigcode .sub{font-size:12.5px;color:rgba(255,255,255,.8);}
+.paper-id{display:inline-flex;align-items:baseline;gap:9px;padding:7px 15px;border-radius:4px;background:var(--blue-head);color:#fff;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+.paper-id b{font-size:19px;letter-spacing:.16em;font-weight:700;}
+
+/* Lists */
+.row-list{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;}
+.row-item{display:flex;align-items:center;gap:13px;padding:13px 15px;border-bottom:1px solid var(--line-soft);}
+.row-item:last-child{border-bottom:0;}
+.row-item:hover{background:#fbfcfd;}
+.row-main{flex:1 1 auto;min-width:0;}
+.row-main b{display:block;font-size:14px;font-weight:700;color:var(--blue-head);}
+.row-main span{display:block;font-size:12px;color:var(--ink-faint);margin-top:2px;}
+.row-code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:700;
+  letter-spacing:.14em;color:var(--blue-head);background:var(--blue-soft);padding:5px 11px;border-radius:4px;
+}
+.row-empty{padding:34px 20px;text-align:center;font-size:13px;color:var(--ink-faint);line-height:1.6;}
+.tagpill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.tag-sl{background:#e8f0f8;color:var(--blue);}
+.tag-hl{background:#f3e8f8;color:#6b3a86;}
+.tag-flag{background:#fbeaea;color:var(--danger);}
+
+/* Submission reader */
+.sub-body{font-family:var(--serif);font-size:15px;line-height:1.8;color:var(--ink);padding:18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);max-height:420px;overflow-y:auto;}
+.sub-body p{margin:0 0 13px;}
+.sub-q{padding:12px 15px;background:var(--blue-soft);border-left:3px solid var(--blue);font-size:14px;font-weight:600;color:var(--blue-head);margin-bottom:12px;line-height:1.5;}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;}
+.meta-cell{background:#fff;padding:11px 14px;}
+.meta-cell b{display:block;font-size:15px;color:var(--blue-head);font-weight:700;}
+.meta-cell span{display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:3px;}
+
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Setup steps */
+.steps{counter-reset:s;margin:0;padding:0;list-style:none;}
+.steps li{position:relative;counter-increment:s;padding:0 0 16px 40px;font-size:13.5px;color:var(--ink-soft);line-height:1.6;}
+.steps li::before{
+  content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;
+  background:var(--blue);color:#fff;font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.steps li:last-child{padding-bottom:0;}
+.steps b{color:var(--ink);}
+pre.code{
+  background:#0f1b2a;color:#d8e4f0;padding:14px 16px;border-radius:5px;overflow-x:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;margin:0;
+}
+.copy-wrap{position:relative;}
+.copy-wrap .btn{position:absolute;top:9px;right:9px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#d8e4f0;}
+.copy-wrap .btn:hover{background:rgba(255,255,255,.2);color:#fff;}
+
+.backdrop{position:fixed;inset:0;background:rgba(16,28,42,.5);z-index:90;display:none;align-items:center;justify-content:center;padding:20px;}
+.backdrop.show{display:flex;}
+.modal{width:min(700px,100%);background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden;display:flex;flex-direction:column;max-height:92vh;}
+.modal-head{flex:0 0 auto;display:flex;align-items:center;gap:11px;padding:16px 20px;border-bottom:1px solid var(--line-soft);}
+.modal-head h2{margin:0;font-size:16px;font-weight:700;color:var(--blue-head);}
+.modal-body{flex:1 1 auto;overflow-y:auto;padding:18px 20px;font-size:14px;color:var(--ink-soft);line-height:1.65;}
+.modal-foot{flex:0 0 auto;display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;background:#fafbfc;border-top:1px solid var(--line-soft);}
+
+@media print{
+  .topbar,.maintabs,.panel-foot,.btn,.btn-primary{display:none !important;}
+  body{background:#fff;}
+  .wrap{width:100%;padding:0;}
+  .panel{break-inside:avoid;box-shadow:none;}
+}
+@media (max-width:700px){
+  .preset-grid{grid-template-columns:1fr;}
+  .field-row{flex-direction:column;gap:0;}
+  .topbar{flex-wrap:wrap;height:auto;padding:8px 14px;}
+  .bigcode .val{font-size:40px;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="ib-mark" aria-hidden="true">ib</span>
+    <span>
+      <span class="brand-title">Paper 1 — Teacher Console</span><br />
+      <span class="brand-sub">IB DP English A: Language &amp; Literature</span>
+    </span>
+  </div>
+  <span class="spacer"></span>
+  <nav class="maintabs" id="mainTabs">
+    <button type="button" data-view="compose" aria-current="true">Build a paper</button>
+    <button type="button" data-view="library">Papers</button>
+    <button type="button" data-view="inbox">Responses</button>
+    <button type="button" data-view="setup">Drive setup</button>
+  </nav>
+  <input type="text" id="teacherName" maxlength="40" placeholder="Your name"
+         title="Papers you build are labelled with this" aria-label="Your name" />
+  <button class="conn" id="connPill" type="button" title="Drive connection">
+    <span class="dot"></span><span id="connText">Not connected</span>
+  </button>
+</header>
+
+<!-- ============================ COMPOSE ============================ -->
+<main class="wrap" id="view-compose">
+  <h1>Build a paper</h1>
+  <p class="lede">Set the texts, questions and timing once. Every candidate who enters the code you get at the end sits exactly this paper.</p>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Paper format</h2><span class="spacer"></span><span class="meta">Each text is written or visual, independently</span></div>
+    <div class="panel-body">
+      <div class="field" style="margin-bottom:0;">
+        <label for="textCount">Format</label>
+        <select id="textCount">
+          <option value="sl" selected>SL — two texts, candidates read both and analyse one of their choice</option>
+          <option value="hl">HL — two texts, candidates analyse both</option>
+          <option value="one">Single text — one text, one analysis (short practice)</option>
+        </select>
+        <span class="fieldnote">SL and HL candidates both see both texts. Only the number of analyses differs.</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="textBlocks"></div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Timing</h2></div>
+    <div class="panel-body">
+      <div class="preset-grid" id="presetGrid">
+        <button class="preset" type="button" data-mins="75"><b>1 hour 15 minutes</b><span>Paper 1 SL — standard</span></button>
+        <button class="preset" type="button" data-mins="90" aria-pressed="true"><b>1 hour 30 minutes</b><span>Paper 1 SL — with reading time</span></button>
+        <button class="preset" type="button" data-mins="135"><b>2 hours 15 minutes</b><span>Paper 1 HL — two analyses</span></button>
+        <button class="preset" type="button" data-mins="0"><b>Custom</b><span>Set any duration below</span></button>
+      </div>
+      <div class="field-row" style="margin-bottom:0;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="setupMins">Minutes</label>
+          <input type="number" id="setupMins" min="1" max="600" step="1" value="90" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="setupWarn">Amber warning at</label>
+          <select id="setupWarn">
+            <option value="5">5 minutes left</option>
+            <option value="10">10 minutes left</option>
+            <option value="15" selected>15 minutes left</option>
+            <option value="20">20 minutes left</option>
+            <option value="30">30 minutes left</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Invigilation</h2></div>
+    <div class="panel-body">
+      <div class="switch-row">
+        <input type="checkbox" id="setupProctor" checked />
+        <span>
+          <span class="t">Lock the paper down and flag what happens</span>
+          <span class="s">The paper runs full screen. Leaving full screen, switching applications with Alt+Tab, minimising, or shrinking the window stops the candidate's clock, logs the incident on their script, and blocks them until an invigilator enters the PIN. A second display is flagged too.</span>
+        </span>
+      </div>
+      <div class="warn-note" style="margin-bottom:13px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <span>A web page cannot <em>prevent</em> Alt+Tab, the Windows key or Escape — no browser allows that. What it can do is detect them instantly and stop the paper, which is what this does. For a hard lock you need managed devices or a lockdown browser; see the security notes in DEPLOY.md.</span>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="setupPin">Invigilator PIN</label>
+        <input type="text" id="setupPin" value="1234" maxlength="12" inputmode="numeric" />
+        <span class="fieldnote">The same PIN works on every candidate's device. During a paper it unlocks a suspended candidate, adjusts the clock for access arrangements, and releases a paper copy of a script. Candidates reach the panel with Ctrl+Alt+I but cannot get past the PIN. Only a fingerprint of it is stored in the paper, so inspecting the page does not reveal it.</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="form-error" id="setupError"></p>
+
+  <div class="panel" id="issuePanel" hidden>
+    <div class="panel-head">
+      <h2>Issue this paper</h2><span class="spacer"></span>
+      <span class="paper-id">Paper <b id="paperIdOut">————</b></span>
+    </div>
+    <div class="panel-body">
+      <div class="bigcode" id="bigCodeWrap">
+        <span class="lab">Write this on the board</span>
+        <span class="val" id="bigCode">——————</span>
+        <span class="sub" id="bigCodeSub">Candidates type this into the student site</span>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn" id="copyJoin" type="button">Copy code</button>
+        <button class="btn" id="copyStudentLink" type="button">Copy student link</button>
+        <button class="btn" id="downloadPaper" type="button">Download backup file</button>
+        <button class="btn" id="showOffline" type="button">Show offline code</button>
+      </div>
+      <div class="ok-note" id="copyOk"><span>✓</span><span id="copyOkText">Copied.</span></div>
+      <div id="offlineWrap" hidden style="margin-top:14px;">
+        <p class="fieldnote" style="margin-bottom:6px;">Offline code — for candidates with no internet. They paste this under “No internet?” on the student site.</p>
+        <textarea class="code-box" id="paperCode" readonly aria-label="Offline paper code"></textarea>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <button class="btn" id="newPaper" type="button">Build another</button>
+    </div>
+  </div>
+
+  <div class="panel-foot" style="background:transparent;border:0;padding:0 0 40px;">
+    <button class="btn-primary" id="publishPaper" type="button">Build paper &amp; get code</button>
+  </div>
+</main>
+
+<!-- ============================ LIBRARY ============================ -->
+<main class="wrap" id="view-library" hidden>
+  <h1>Papers</h1>
+  <p class="lede">Every paper you have published, saved in your own Google Drive.</p>
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Your paper library</h2><span class="spacer"></span>
+      <button class="btn" id="refreshLib" type="button">Refresh</button>
+    </div>
+    <div id="libWrap">
+      <div class="row-empty" id="libEmpty">Connect Drive on the <strong>Drive setup</strong> tab to keep a library of papers.</div>
+      <div class="row-list" id="libList" hidden></div>
+    </div>
+  </div>
+</main>
+
+<!-- ============================ INBOX ============================ -->
+<main class="wrap" id="view-inbox" hidden>
+  <h1>Responses</h1>
+  <p class="lede">Scripts your candidates have submitted, newest first. Each one lands in your Drive as it is handed in. Candidates keep no copy of their own work, so this is where the marking happens — open a script and use <strong>Print / save as PDF</strong> if you want it on paper.</p>
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Submitted scripts</h2><span class="spacer"></span>
+      <select id="inboxFilter" style="font-family:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--line);border-radius:4px;">
+        <option value="">All papers</option>
+      </select>
+      <button class="btn" id="refreshInbox" type="button">Refresh</button>
+    </div>
+    <div id="inboxWrap">
+      <div class="row-empty" id="inboxEmpty">Connect Drive on the <strong>Drive setup</strong> tab to collect responses automatically.</div>
+      <div class="row-list" id="inboxList" hidden></div>
+    </div>
+  </div>
+</main>
+
+<!-- ============================ SETUP ============================ -->
+<main class="wrap" id="view-setup" hidden>
+
+  <!-- When the school has already configured the site, teachers see only this -->
+  <div id="setupReady" hidden>
+    <h1>You're all set</h1>
+    <p class="lede">Your school has already connected this site to Drive. There is nothing for you to set up — go to <strong>Build a paper</strong> and start.</p>
+    <div class="panel">
+      <div class="panel-head"><h2>Connection</h2></div>
+      <div class="panel-body">
+        <div class="ok-note show" style="margin-top:0;"><span>✓</span><span id="readyText">Connected to your school's paper store.</span></div>
+        <p class="fieldnote" style="margin-top:14px;">Your name, set at the top of the screen, labels the papers you build so your department can tell them apart.</p>
+      </div>
+    </div>
+    <details>
+      <summary style="font-size:13px;color:var(--ink-faint);cursor:pointer;padding:6px 0;">Administrator options</summary>
+      <div class="panel" style="margin-top:10px;">
+        <div class="panel-body">
+          <p class="fieldnote" style="margin-bottom:11px;">Only needed if you are moving the paper store to a different Google account.</p>
+          <button class="btn" id="showAdvanced" type="button">Change the connection</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Otherwise, the one-time administrator setup -->
+  <div id="setupNeeded">
+  <h1>Drive setup</h1>
+  <p class="lede">One person sets this up once for the whole department. After that, every teacher who opens this site has Drive already connected and does nothing at all.</p>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Connect</h2><span class="spacer"></span><span class="meta">Administrator</span></div>
+    <div class="panel-body">
+      <div class="field">
+        <label for="storeUrl">Apps Script web app URL</label>
+        <input type="text" id="storeUrl" placeholder="https://script.google.com/macros/s/..../exec" spellcheck="false" />
+        <span class="fieldnote">Paste the URL you get at the end of step 5.</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="testConn" type="button">Save &amp; test connection</button>
+        <button class="btn" id="clearConn" type="button">Disconnect</button>
+      </div>
+      <p class="form-error" id="connError"></p>
+      <div class="ok-note" id="connOk"><span>✓</span><span id="connOkText"></span></div>
+    </div>
+  </div>
+
+  <!-- Step 6 made copy-and-paste rather than type-it-yourself -->
+  <div class="panel" id="bakePanel" hidden>
+    <div class="panel-head"><h2>Make it automatic for every teacher</h2></div>
+    <div class="panel-body">
+      <p class="lede" style="font-size:14px;margin-bottom:13px;">So that no other teacher ever sees this screen, paste the line below into <strong>both</strong> site files, replacing the <code>PAPER_STORE</code> line near the top of each <code>&lt;script&gt;</code>, then redeploy. One line, two files.</p>
+      <div class="copy-wrap">
+        <button class="btn" id="copyBake" type="button">Copy</button>
+        <pre class="code" id="bakeLine"></pre>
+      </div>
+      <div class="warn-note" style="margin-top:13px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <span>Anyone holding this URL can read your papers and post responses, so treat it like a password. It belongs in the two site files and nowhere else — never on the board.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>How to set it up</h2><span class="spacer"></span><span class="meta">Five minutes, once</span></div>
+    <div class="panel-body">
+      <ol class="steps">
+        <li>Go to <b>script.google.com</b> and sign in with the Google account whose Drive should hold the papers — your school account, if you have one.</li>
+        <li>Click <b>New project</b>. Delete whatever is in the editor.</li>
+        <li>Copy the code below and paste it in. Give the project a name such as <b>Paper 1 store</b>.</li>
+        <li>Click <b>Deploy → New deployment</b>. For type choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. Click Deploy, then authorise it — Google will warn you that the script is unverified, which is expected for your own script; choose <b>Advanced → Go to (your project)</b>.</li>
+        <li>Copy the <b>Web app URL</b> it gives you and paste it into the box above. A panel will appear with one line of code.</li>
+        <li>Paste that line into <b>both</b> site files — the student <code>index.html</code> and this teacher <code>index.html</code> — replacing the <code>PAPER_STORE</code> line near the top of each. Redeploy both. Every teacher now has Drive connected automatically and never sees this page.</li>
+      </ol>
+      <p class="section-label">The script</p>
+      <div class="copy-wrap">
+        <button class="btn" id="copyScript" type="button">Copy</button>
+        <pre class="code" id="scriptCode"></pre>
+      </div>
+    </div>
+  </div>
+  </div><!-- /setupNeeded -->
+</main>
+
+<!-- Submission reader -->
+<div class="backdrop" id="readModal" role="dialog" aria-modal="true" aria-labelledby="readTitle">
+  <div class="modal">
+    <div class="modal-head"><span class="q-icon filled" aria-hidden="true">?</span><h2 id="readTitle">Candidate script</h2></div>
+    <div class="modal-body" id="readBody"></div>
+    <div class="modal-foot">
+      <button class="btn" id="printScript" type="button">Print / save as PDF</button>
+      <button class="btn-primary" id="closeRead" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="sr-only" id="announcer" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+const $ = (s) => document.querySelector(s);
+const announce = (m) => { $("#announcer").textContent = m; };
+const escapeHtml = (s) => String(s).replace(/[<>&]/g, c => ({ "<":"&lt;", ">":"&gt;", "&":"&amp;" }[c]));
+
+/* ============================================================
+   1. SAMPLE TEXTS
+   ============================================================ */
+const SOURCES = [
+  {
+    label:"Text 1", meta:"Non-literary · Opinion column",
+    question:"How does the writer use structure and voice to position the reader towards the idea of boredom?",
+    html:`
+      <h3 class="text-title">The city that forgot how to be bored</h3>
+      <p class="byline">Opinion column, published in a national weekend newspaper</p>
+      <div>
+        <p>My grandmother could sit on a bus for forty minutes and look out of the window. That is the whole activity. There was no second screen, no queue of unread messages blinking at her wrist, nothing being optimised. She simply watched the city go past and arrived at the other end of it slightly rearranged.</p>
+        <p>I have tried this. I lasted, at a generous estimate, ninety seconds.</p>
+        <p>We have built a city with no gaps in it. The pause at the traffic light is filled. The wait for the kettle is filled. The eleven minutes before a dentist calls your name — filled, thoroughly, with a feed that has been engineered by people far cleverer than me to make sure it is never quite finished. Somewhere along the way, an ordinary human experience quietly became a design flaw to be patched.</p>
+        <p>And what, exactly, did we lose? Nothing dramatic. Only the place where thinking used to happen.</p>
+        <p>Ask any writer, any engineer, any exhausted parent where their best idea arrived and almost nobody says: at my desk, on demand, between the hours of nine and five. They say in the shower. On the walk back. Half-asleep. In other words, in the gaps — those unproductive, unlit, unremarkable stretches of time that we have now paved over entirely in the name of making every minute count.</p>
+        <p>My daughter is eleven. She has never once said she is bored, and I find this more unsettling than any of the things I was told to worry about. Boredom is not an absence. Boredom is a signal — an itch that says <em>go and find something</em> — and a generation that has never felt the itch may never learn to scratch it for themselves.</p>
+        <p>So here is my unfashionable proposal. Tomorrow, stand at the bus stop and do nothing. Not mindfully. Not as wellness. Not with an app counting your breathing and congratulating you afterwards. Just stand there, faintly irritated, and let the city go past you.</p>
+        <p>You will hate it. Give it ninety seconds anyway.</p>
+      </div>
+      <p class="source-note">Practice stimulus written for this simulator. In the live examination, texts are supplied by the IB.</p>`
+  },
+  {
+    label:"Text 2", meta:"Non-literary · Public awareness advertisement",
+    question:"How do the visual and textual features of this advertisement work together to influence its intended audience?",
+    html:`
+      <p class="ad-visual"><strong>Visual:</strong> A full-bleed photograph of a still, sunlit swimming pool, shot from directly above. The water is glass-flat and empty. On the tiled edge, in the bottom-right corner, sits a single child's sandal, upright, as though it has just been stepped out of. No people appear anywhere in the frame. The image occupies roughly four-fifths of the page; the copy sits in the white band beneath it.</p>
+      <p class="ad-head">Nobody drowns in a headline.</p>
+      <p>They drown three metres away from an adult who was checking one message.</p>
+      <p>It takes twenty seconds. There is no thrashing, no shouting, no splash — the films got that wrong. A child in trouble goes quiet, goes vertical, and goes under while the barbecue carries on behind them.</p>
+      <p>So this summer, name a Water Watcher. One adult. Phone down, eyes on the water, twenty minutes at a time, then hand the job to somebody else. It is not a rule. It is a shift.</p>
+      <p class="tagline">Twenty minutes of your afternoon. All of the rest of theirs.</p>
+      <p class="ad-visual"><strong>Footer:</strong> Small navy logotype of a national water safety charity, bottom-left, with the line "Free Water Watcher wristbands at your local pool."</p>
+      <p class="source-note">Practice stimulus written for this simulator. In the live examination, texts are supplied by the IB.</p>`
+  }
+];
+const VISUAL_Q = "How do the visual and textual features of this text work together to influence its intended audience?";
+
+/* ============================================================================
+ *  ░░  THE ONLY LINE ANYONE NEEDS TO EDIT  ░░
+ *
+ *  Paste your school's Apps Script web app URL between the quotes below.
+ *  One person does this once, before deploying. Every teacher who opens this
+ *  site then has Drive already connected and sets up nothing at all.
+ *
+ *  Leave it empty and each teacher must connect Drive on their own device.
+ * ========================================================================== */
+const PAPER_STORE = "";
+/* ========================================================================== */
+
+/* ============================================================
+   2. DRIVE CLIENT
+   ============================================================ */
+const LS_URL = "p1.storeUrl";
+/* A URL built into the file wins, so teachers inherit the school's setup */
+let STORE = PAPER_STORE || localStorage.getItem(LS_URL) || "";
+const PRECONFIGURED = !!PAPER_STORE;
+
+async function storeCall(payload){
+  if(!STORE) throw new Error("no-store");
+  const res = await fetch(STORE, {
+    method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+    body: JSON.stringify(payload), redirect:"follow"
+  });
+  if(!res.ok) throw new Error("http-" + res.status);
+  let data;
+  try{ data = await res.json(); }
+  catch(err){ throw new Error("bad-response"); }
+  if(!data.ok) throw new Error(data.error || "store-error");
+  return data;
+}
+function setConn(stateName, text){
+  const pill = $("#connPill");
+  pill.className = "conn " + stateName;
+  $("#connText").textContent = text;
+}
+function refreshConnPill(){
+  if(!STORE){ setConn("off","Drive not connected"); return; }
+  setConn("on","Drive connected");
+}
+$("#connPill").addEventListener("click", () => showView("setup"));
+
+/* ============================================================
+   3. VIEWS
+   ============================================================ */
+function showView(name){
+  ["compose","library","inbox","setup"].forEach(v => {
+    $("#view-" + v).hidden = v !== name;
+  });
+  if(name === "setup") paintSetup();
+  document.querySelectorAll("#mainTabs button").forEach(b =>
+    b.setAttribute("aria-current", String(b.dataset.view === name)));
+  window.scrollTo(0,0);
+  if(name === "library") loadLibrary();
+  if(name === "inbox") loadInbox();
+}
+$("#mainTabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if(b) showView(b.dataset.view);
+});
+
+/* ============================================================
+   4. COMPOSER
+   ============================================================ */
+const blocks = [newBlock(0), newBlock(1)];
+function newBlock(i){
+  const s = SOURCES[Math.min(i,1)];
+  return { kind:"text", src:String(Math.min(i,1)), custom:"", img:null, imgName:"",
+           label:"Text " + (i+1), meta:s.meta, question:s.question };
+}
+const formatOf = () => $("#textCount").value;
+const textsFor = (f) => f === "one" ? 1 : 2;
+
+function renderComposer(){
+  const n = textsFor(formatOf());
+  const host = $("#textBlocks");
+  host.innerHTML = "";
+  for(let i=0;i<n;i++){
+    const panel = document.createElement("div");
+    panel.className = "panel";
+    panel.dataset.block = i;
+    panel.innerHTML = `
+      <div class="panel-head">
+        <h2>Text ${i+1}</h2><span class="spacer"></span>
+        <div class="segmented" role="group" aria-label="Type of Text ${i+1}">
+          <button type="button" data-kind="text">Written text</button>
+          <button type="button" data-kind="image">Visual text</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="field js-written">
+          <label>Source</label>
+          <select class="js-src">
+            <option value="0">Sample — opinion column, “The city that forgot how to be bored”</option>
+            <option value="1">Sample — advertisement copy, “Nobody drowns in a headline”</option>
+            <option value="custom">Paste my own text</option>
+          </select>
+        </div>
+        <div class="field js-written js-custom">
+          <label>Paste the text</label>
+          <textarea class="js-text" style="min-height:150px;" placeholder="Paste the passage here. Leave a blank line between paragraphs."></textarea>
+          <span class="fieldnote">Paragraph breaks are preserved. Line numbers are added automatically. Candidates can highlight and annotate but cannot edit or copy it.</span>
+        </div>
+        <div class="field js-visual">
+          <label>Image</label>
+          <div class="btn-row">
+            <button class="btn js-choose" type="button">Choose image…</button>
+            <span class="fieldnote js-fname" style="align-self:center;"></span>
+          </div>
+          <input type="file" class="js-file" accept="image/*" hidden />
+          <span class="fieldnote">The image travels inside the paper, so every candidate sees the same visual. Keep it under about 2&nbsp;MB.</span>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Label</label><input type="text" class="js-label" maxlength="30" /></div>
+          <div class="field"><label>Description</label><input type="text" class="js-meta" maxlength="60" /></div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Guiding question for Text ${i+1}</label>
+          <input type="text" class="js-question" maxlength="300" />
+        </div>
+      </div>`;
+    host.appendChild(panel);
+    bindBlock(panel, i);
+    paintBlock(panel, i);
+  }
+}
+function paintBlock(panel, i){
+  const b = blocks[i];
+  panel.querySelectorAll("[data-kind]").forEach(btn =>
+    btn.setAttribute("aria-pressed", String(btn.dataset.kind === b.kind)));
+  panel.querySelectorAll(".js-written").forEach(el => el.hidden = b.kind !== "text");
+  panel.querySelector(".js-visual").hidden = b.kind !== "image";
+  panel.querySelector(".js-custom").hidden = b.kind !== "text" || b.src !== "custom";
+  panel.querySelector(".js-src").value = b.src;
+  panel.querySelector(".js-text").value = b.custom;
+  panel.querySelector(".js-label").value = b.label;
+  panel.querySelector(".js-meta").value = b.meta;
+  panel.querySelector(".js-question").value = b.question;
+  panel.querySelector(".js-fname").textContent = b.imgName || "No image chosen";
+}
+function bindBlock(panel, i){
+  const q = panel.querySelector.bind(panel);
+  panel.querySelectorAll("[data-kind]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const was = blocks[i].kind;
+      blocks[i].kind = btn.dataset.kind;
+      const auto = SOURCES.some(s => s.question === blocks[i].question)
+                || blocks[i].question === VISUAL_Q || !blocks[i].question.trim();
+      if(auto && was !== blocks[i].kind){
+        blocks[i].question = blocks[i].kind === "image" ? VISUAL_Q : SOURCES[Number(blocks[i].src)||0].question;
+        blocks[i].meta = blocks[i].kind === "image" ? "Non-literary · Visual text"
+          : (blocks[i].src === "custom" ? "Non-literary" : SOURCES[Number(blocks[i].src)||0].meta);
+      }
+      paintBlock(panel, i);
+    });
+  });
+  q(".js-src").addEventListener("change", (e) => {
+    blocks[i].src = e.target.value;
+    if(e.target.value === "custom") blocks[i].meta = "Non-literary";
+    else{
+      const s = SOURCES[Number(e.target.value)];
+      blocks[i].meta = s.meta;
+      const auto = SOURCES.some(x => x.question === blocks[i].question) || !blocks[i].question.trim();
+      if(auto) blocks[i].question = s.question;
+    }
+    paintBlock(panel, i);
+  });
+  q(".js-text").addEventListener("input",     e => blocks[i].custom = e.target.value);
+  q(".js-label").addEventListener("input",    e => blocks[i].label = e.target.value);
+  q(".js-meta").addEventListener("input",     e => blocks[i].meta = e.target.value);
+  q(".js-question").addEventListener("input", e => blocks[i].question = e.target.value);
+  q(".js-choose").addEventListener("click", () => q(".js-file").click());
+  q(".js-file").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if(!f) return;
+    if(f.size > 4*1024*1024){ q(".js-fname").textContent = "That image is over 4 MB — choose a smaller one."; return; }
+    const r = new FileReader();
+    r.onload = (ev) => {
+      blocks[i].img = ev.target.result;
+      blocks[i].imgName = f.name + " · " + Math.round(f.size/1024) + " KB";
+      q(".js-fname").textContent = blocks[i].imgName;
+    };
+    r.readAsDataURL(f);
+  });
+}
+$("#textCount").addEventListener("change", renderComposer);
+
+const setupMins = $("#setupMins"), setupError = $("#setupError");
+$("#presetGrid").addEventListener("click", (e) => {
+  const b = e.target.closest(".preset");
+  if(!b) return;
+  document.querySelectorAll(".preset").forEach(p => p.setAttribute("aria-pressed", String(p===b)));
+  const mins = Number(b.dataset.mins);
+  if(mins > 0) setupMins.value = mins;
+  else { setupMins.focus(); setupMins.select(); }
+});
+setupMins.addEventListener("input", () => {
+  const v = Number(setupMins.value);
+  let matched = false;
+  document.querySelectorAll(".preset").forEach(p => {
+    const on = Number(p.dataset.mins) === v && v > 0;
+    if(on) matched = true;
+    p.setAttribute("aria-pressed", String(on));
+  });
+  if(!matched) document.querySelector('.preset[data-mins="0"]').setAttribute("aria-pressed","true");
+});
+
+/* ============================================================
+   5. PUBLISH
+   ============================================================ */
+function fnv(str){
+  let h = 0x811c9dc5;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = (h + ((h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24))) >>> 0; }
+  return h >>> 0;
+}
+const paperId = (code) => fnv(code).toString(36).toUpperCase().padStart(4,"0").slice(-4);
+function encodePaper(paper){
+  const bytes = new TextEncoder().encode(JSON.stringify(paper));
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function textToHtml(text){
+  const paras = text.trim().split(/\n{2,}/).filter(Boolean);
+  if(!paras.length) return "<p></p>";
+  return paras.map(p => "<p>" + escapeHtml(p).replace(/\n/g,"<br>") + "</p>").join("");
+}
+
+let builtPaper = null;
+
+$("#publishPaper").addEventListener("click", async () => {
+  const mins = Number(setupMins.value);
+  const warn = Number($("#setupWarn").value);
+  const pin  = $("#setupPin").value.trim();
+  const fail = (msg, el) => {
+    setupError.textContent = msg; setupError.classList.add("show");
+    if(el){ el.focus(); el.scrollIntoView({ behavior:"smooth", block:"center" }); }
+  };
+
+  if(!mins || mins < 1 || mins > 600) return fail("Enter a duration between 1 and 600 minutes.", setupMins);
+  if(pin.length < 3) return fail("The invigilator PIN needs at least three characters.", $("#setupPin"));
+
+  const format = formatOf(), count = textsFor(format), texts = [];
+  for(let i=0;i<count;i++){
+    const b = blocks[i];
+    const panel = document.querySelector('[data-block="'+i+'"]');
+    if(!b.question.trim()) return fail("Text " + (i+1) + " needs a guiding question.", panel.querySelector(".js-question"));
+    if(b.kind === "image" && !b.img) return fail("Choose the image for Text " + (i+1) + ".", panel.querySelector(".js-choose"));
+    if(b.kind === "text" && b.src === "custom" && !b.custom.trim())
+      return fail("Paste the passage for Text " + (i+1) + ".", panel.querySelector(".js-text"));
+    const t = { kind:b.kind, label:b.label.trim() || ("Text " + (i+1)),
+                meta:b.meta.trim() || "Non-literary", question:b.question.trim() };
+    if(b.kind === "image") t.img = b.img;
+    else t.html = b.src === "custom" ? textToHtml(b.custom) : SOURCES[Number(b.src)].html;
+    texts.push(t);
+  }
+  setupError.classList.remove("show");
+
+  const paper = { v:2, mins, warn, format, proctor:$("#setupProctor").checked,
+                  pinHash: fnv(pin).toString(36), texts };
+  const offline = encodePaper(paper);
+  paper.id = paperId(offline);
+
+  const btn = $("#publishPaper");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Saving to Drive…';
+
+  let joinCode = null, saved = false;
+  if(STORE){
+    try{
+      const who = teacherName();
+      const res = await storeCall({
+        action:"publish", paper,
+        title: (who ? who + " · " : "") + texts.map(t => t.label).join(" + ")
+      });
+      joinCode = res.code;
+      paper.id = joinCode;
+      saved = true;
+    }catch(err){
+      announce("Could not reach Drive. The paper is still available as an offline code.");
+    }
+  }
+
+  const finalOffline = encodePaper(paper);
+  builtPaper = { paper, offline: finalOffline, code: joinCode };
+
+  $("#paperIdOut").textContent = paper.id;
+  $("#bigCode").textContent = joinCode || paper.id;
+  $("#bigCodeSub").textContent = saved
+    ? "Candidates type this into the student site"
+    : "Drive is not connected — share the backup file or offline code instead";
+  $("#bigCodeWrap").style.background = saved ? "var(--blue-head)" : "#6b5a2a";
+  $("#paperCode").value = finalOffline;
+  $("#offlineWrap").hidden = saved;
+  $("#issuePanel").hidden = false;
+  $("#issuePanel").scrollIntoView({ behavior:"smooth", block:"start" });
+
+  btn.disabled = false;
+  btn.textContent = "Build paper & get code";
+  announce("Paper " + paper.id + " built.");
+});
+
+$("#newPaper").addEventListener("click", () => {
+  $("#issuePanel").hidden = true;
+  builtPaper = null;
+  window.scrollTo({ top:0, behavior:"smooth" });
+});
+
+function flashCopied(msg){
+  $("#copyOkText").textContent = msg;
+  $("#copyOk").classList.add("show");
+  setTimeout(() => $("#copyOk").classList.remove("show"), 2800);
+}
+function copyText(text, msg){
+  const done = () => flashCopied(msg);
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text,done));
+  else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.cssText = "position:fixed;opacity:0;";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(err){ flashCopied("Select the text and copy it manually."); }
+  ta.remove();
+}
+$("#copyJoin").addEventListener("click", () => {
+  if(builtPaper) copyText(builtPaper.code || builtPaper.offline, "Code copied.");
+});
+$("#copyStudentLink").addEventListener("click", () => {
+  if(!builtPaper) return;
+  const base = (localStorage.getItem("p1.studentUrl") || "").trim();
+  if(builtPaper.code && base){
+    copyText(base.replace(/\/+$/,"") + "/#c=" + builtPaper.code, "Student link copied.");
+  }else if(builtPaper.code){
+    const url = prompt("What is the address of your student site?\n(e.g. https://paper1.vercel.app)", "https://");
+    if(!url) return;
+    localStorage.setItem("p1.studentUrl", url);
+    copyText(url.replace(/\/+$/,"") + "/#c=" + builtPaper.code, "Student link copied.");
+  }else{
+    copyText("#p=" + builtPaper.offline, "Offline link fragment copied — append it to your student site address.");
+  }
+});
+$("#downloadPaper").addEventListener("click", () => {
+  if(!builtPaper) return;
+  const blob = new Blob([JSON.stringify({ code: builtPaper.offline, id: builtPaper.paper.id }, null, 2)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "paper-" + builtPaper.paper.id + ".ibpaper";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  flashCopied("Backup file downloaded.");
+});
+$("#showOffline").addEventListener("click", () => {
+  $("#offlineWrap").hidden = !$("#offlineWrap").hidden;
+});
+
+/* ============================================================
+   6. LIBRARY
+   ============================================================ */
+async function loadLibrary(){
+  const list = $("#libList"), empty = $("#libEmpty");
+  if(!STORE){
+    list.hidden = true; empty.hidden = false;
+    empty.innerHTML = 'Connect Drive on the <strong>Drive setup</strong> tab to keep a library of papers.';
+    return;
+  }
+  empty.hidden = false; empty.textContent = "Loading…"; list.hidden = true;
+  try{
+    const res = await storeCall({ action:"listPapers" });
+    const items = res.papers || [];
+    if(!items.length){
+      empty.textContent = "No papers yet. Build one on the first tab and it will appear here.";
+      return;
+    }
+    list.innerHTML = "";
+    items.forEach(p => {
+      const row = document.createElement("div");
+      row.className = "row-item";
+      row.innerHTML =
+        '<span class="row-code"></span>'
+        + '<span class="row-main"><b></b><span></span></span>'
+        + '<span class="tagpill"></span>'
+        + '<button class="btn js-copy" type="button">Copy code</button>'
+        + '<button class="btn btn-danger js-del" type="button">Delete</button>';
+      row.querySelector(".row-code").textContent = p.code;
+      row.querySelector("b").textContent = p.title || "Paper " + p.code;
+      row.querySelector(".row-main span").textContent =
+        (p.mins ? p.mins + " min · " : "") + (p.texts || 1) + " text" + ((p.texts||1)>1?"s":"")
+        + (p.created ? " · " + new Date(p.created).toLocaleDateString() : "")
+        + (p.submissions != null ? " · " + p.submissions + " submitted" : "");
+      const tag = row.querySelector(".tagpill");
+      tag.textContent = (p.format || "sl").toUpperCase();
+      tag.className = "tagpill " + (p.format === "hl" ? "tag-hl" : "tag-sl");
+      row.querySelector(".js-copy").addEventListener("click", () => copyText(p.code, "Code " + p.code + " copied."));
+      row.querySelector(".js-del").addEventListener("click", async () => {
+        if(!confirm("Delete paper " + p.code + "? Candidates will no longer be able to load it.")) return;
+        try{ await storeCall({ action:"deletePaper", code:p.code }); loadLibrary(); }
+        catch(err){ alert("Could not delete that paper."); }
+      });
+      list.appendChild(row);
+    });
+    empty.hidden = true; list.hidden = false;
+  }catch(err){
+    empty.textContent = "Could not reach Drive. Check the connection on the Drive setup tab.";
+  }
+}
+$("#refreshLib").addEventListener("click", loadLibrary);
+
+/* ============================================================
+   7. RESPONSES
+   ============================================================ */
+let inboxCache = [];
+async function loadInbox(){
+  const list = $("#inboxList"), empty = $("#inboxEmpty");
+  if(!STORE){
+    list.hidden = true; empty.hidden = false;
+    empty.innerHTML = 'Connect Drive on the <strong>Drive setup</strong> tab to collect responses automatically.';
+    return;
+  }
+  empty.hidden = false; empty.textContent = "Loading…"; list.hidden = true;
+  try{
+    const res = await storeCall({ action:"listSubmissions", code: $("#inboxFilter").value || null });
+    inboxCache = res.items || [];
+    const sel = $("#inboxFilter");
+    const codes = [...new Set(inboxCache.map(i => i.code))];
+    if(sel.options.length <= 1){
+      codes.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = "Paper " + c; sel.appendChild(o); });
+    }
+    if(!inboxCache.length){
+      empty.textContent = "No scripts submitted yet. They arrive here the moment a candidate presses Submit.";
+      return;
+    }
+    list.innerHTML = "";
+    inboxCache.forEach((s, idx) => {
+      const row = document.createElement("div");
+      row.className = "row-item";
+      row.innerHTML =
+        '<span class="row-main"><b></b><span></span></span>'
+        + '<span class="tagpill tag-flag js-flags" hidden></span>'
+        + '<span class="row-code"></span>'
+        + '<button class="btn js-read" type="button">Read</button>';
+      row.querySelector("b").textContent = s.name || "Unnamed candidate";
+      row.querySelector(".row-main span").textContent =
+        (s.session ? "Session " + s.session + " · " : "")
+        + (s.words != null ? s.words + " words · " : "")
+        + (s.submittedAt ? new Date(s.submittedAt).toLocaleString() : "");
+      row.querySelector(".row-code").textContent = s.code;
+      if(s.flags){
+        const f = row.querySelector(".js-flags");
+        f.hidden = false;
+        f.textContent = s.flags + " flag" + (s.flags>1?"s":"");
+      }
+      row.querySelector(".js-read").addEventListener("click", () => openScript(idx));
+      list.appendChild(row);
+    });
+    empty.hidden = true; list.hidden = false;
+  }catch(err){
+    empty.textContent = "Could not reach Drive. Check the connection on the Drive setup tab.";
+  }
+}
+$("#refreshInbox").addEventListener("click", loadInbox);
+$("#inboxFilter").addEventListener("change", loadInbox);
+
+function openScript(idx){
+  const s = inboxCache[idx];
+  if(!s) return;
+  $("#readTitle").textContent = (s.name || "Unnamed candidate") + " — Paper " + s.code;
+  let html =
+    '<div class="meta-grid">'
+    + '<div class="meta-cell"><span>Session</span><b>' + escapeHtml(s.session || "—") + '</b></div>'
+    + '<div class="meta-cell"><span>Words</span><b>' + (s.words ?? "—") + '</b></div>'
+    + '<div class="meta-cell"><span>Time left</span><b>' + escapeHtml(s.timeLeft || "—") + '</b></div>'
+    + '<div class="meta-cell"><span>Flags</span><b>' + (s.flags || 0) + '</b></div>'
+    + '</div>';
+  (s.answers || []).forEach((a,i) => {
+    html += '<p class="sub-q">Question ' + (i+1) + ' — ' + escapeHtml(a.question || "") + '</p>';
+    html += '<div class="sub-body">' + (a.html || "<p><em>No response recorded.</em></p>") + '</div>';
+    if(i < (s.answers.length-1)) html += '<div style="height:16px"></div>';
+  });
+  if(s.incidents && s.incidents.length){
+    html += '<p class="section-label">Invigilation report</p><ol style="font-size:13px;color:var(--ink-soft);padding-left:18px;">';
+    s.incidents.forEach(inc => {
+      html += '<li style="margin-bottom:5px;">' + escapeHtml(inc.label || "Incident")
+        + (inc.wall ? " at " + escapeHtml(inc.wall) : "")
+        + (inc.clock ? ", with " + escapeHtml(inc.clock) + " remaining" : "")
+        + (inc.away ? " (away " + inc.away + "s)" : "") + '.</li>';
+    });
+    html += "</ol>";
+  }
+  $("#readBody").innerHTML = html;
+  $("#readModal").classList.add("show");
+}
+$("#closeRead").addEventListener("click", () => $("#readModal").classList.remove("show"));
+$("#readModal").addEventListener("click", (e) => { if(e.target === $("#readModal")) $("#readModal").classList.remove("show"); });
+$("#printScript").addEventListener("click", () => window.print());
+
+/* ============================================================
+   8. SETUP
+   ============================================================ */
+/* Teachers see "you're all set"; only an unconfigured site shows the setup */
+let forceAdvanced = false;
+function paintSetup(){
+  const ready = PRECONFIGURED && !forceAdvanced;
+  $("#setupReady").hidden  = !ready;
+  $("#setupNeeded").hidden = ready;
+  if(ready) $("#readyText").textContent =
+    "Connected to your school's paper store. Papers and submitted scripts are saved there automatically.";
+}
+$("#showAdvanced").addEventListener("click", () => { forceAdvanced = true; paintSetup(); });
+
+/* The teacher's name, so a shared department store stays legible */
+const LS_NAME = "p1.teacherName";
+$("#teacherName").value = localStorage.getItem(LS_NAME) || "";
+$("#teacherName").addEventListener("input", (e) =>
+  localStorage.setItem(LS_NAME, e.target.value.trim()));
+const teacherName = () => (localStorage.getItem(LS_NAME) || "").trim();
+
+$("#storeUrl").value = PRECONFIGURED ? PAPER_STORE : STORE;
+$("#testConn").addEventListener("click", async () => {
+  const url = $("#storeUrl").value.trim();
+  const err = $("#connError"), ok = $("#connOk");
+  err.classList.remove("show"); ok.classList.remove("show");
+  // Personal accounts give /macros/s/…/exec; Workspace accounts give /a/macros/<school>/s/…/exec
+  const looksRight = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[\w-]+\/exec$/.test(url)
+                  || /^https?:\/\/localhost(:\d+)?\/?$/.test(url);
+  if(!looksRight){
+    err.textContent = "That does not look like an Apps Script web app URL. It should start with https://script.google.com/ and end in /exec.";
+    err.classList.add("show");
+    return;
+  }
+  const btn = $("#testConn");
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Testing…';
+  const previous = STORE;
+  STORE = url;
+  try{
+    const res = await storeCall({ action:"ping" });
+    localStorage.setItem(LS_URL, url);
+    ok.querySelector("span:last-child").textContent =
+      "Connected. Papers will be saved to “" + (res.folder || "IB Paper 1") + "” in your Drive.";
+    ok.classList.add("show");
+    refreshConnPill();
+    // Hand the administrator the exact line, so nobody has to type a URL
+    $("#bakeLine").textContent = 'const PAPER_STORE = "' + url + '";';
+    $("#bakePanel").hidden = false;
+    $("#bakePanel").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }catch(e2){
+    STORE = previous;
+    err.textContent = e2.message === "bad-response"
+      ? "The script answered, but not with the expected data. Check you deployed it with access set to Anyone, and that you pasted the whole script."
+      : "Could not reach that script. Check the URL, and that the deployment's access is set to Anyone.";
+    err.classList.add("show");
+    refreshConnPill();
+  }finally{
+    btn.disabled = false; btn.textContent = "Save & test connection";
+  }
+});
+$("#clearConn").addEventListener("click", () => {
+  localStorage.removeItem(LS_URL);
+  STORE = "";
+  $("#storeUrl").value = "";
+  $("#connOk").classList.remove("show");
+  refreshConnPill();
+  announce("Disconnected from Drive.");
+});
+
+/* The Apps Script, shown for copying */
+const APPS_SCRIPT = String.raw`/**
+ * Paper 1 store — saves papers and candidate scripts to your Drive.
+ * Deploy: Deploy > New deployment > Web app
+ *         Execute as: Me   |   Who has access: Anyone
+ */
+var ROOT_NAME = 'IB Paper 1';
+
+function doPost(e) {
+  var out;
+  try {
+    var req = JSON.parse(e.postData.contents);
+    switch (req.action) {
+      case 'ping':            out = { ok: true, folder: ROOT_NAME }; break;
+      case 'publish':         out = publishPaper(req); break;
+      case 'getPaper':        out = getPaper(req); break;
+      case 'listPapers':      out = listPapers(); break;
+      case 'deletePaper':     out = deletePaper(req); break;
+      case 'submit':          out = saveSubmission(req); break;
+      case 'listSubmissions': out = listSubmissions(req); break;
+      default:                out = { ok: false, error: 'unknown-action' };
+    }
+  } catch (err) {
+    out = { ok: false, error: String(err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return ContentService.createTextOutput(
+    JSON.stringify({ ok: true, note: 'Paper 1 store is running.' })
+  ).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------- folders ---------- */
+function folder(name, parent) {
+  var scope = parent || DriveApp.getRootFolder();
+  var it = scope.getFoldersByName(name);
+  return it.hasNext() ? it.next() : scope.createFolder(name);
+}
+function root()    { return folder(ROOT_NAME); }
+function papers()  { return folder('Papers', root()); }
+function scripts() { return folder('Submissions', root()); }
+
+function readJson(file) { return JSON.parse(file.getBlob().getDataAsString()); }
+function fileNamed(dir, name) {
+  var it = dir.getFilesByName(name);
+  return it.hasNext() ? it.next() : null;
+}
+
+/* ---------- codes ---------- */
+function makeCode() {
+  var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0 or 1
+  for (var attempt = 0; attempt < 40; attempt++) {
+    var code = '';
+    for (var i = 0; i < 6; i++) {
+      code += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+    }
+    if (!fileNamed(papers(), 'PAPER-' + code + '.json')) return code;
+  }
+  throw new Error('could-not-allocate-code');
+}
+
+/* ---------- papers ---------- */
+function publishPaper(req) {
+  var code = makeCode();
+  var paper = req.paper;
+  paper.id = code;
+  var record = {
+    code: code,
+    title: req.title || 'Paper ' + code,
+    created: new Date().toISOString(),
+    paper: paper
+  };
+  papers().createFile('PAPER-' + code + '.json', JSON.stringify(record), MimeType.PLAIN_TEXT);
+  return { ok: true, code: code };
+}
+
+function getPaper(req) {
+  var code = String(req.code || '').toUpperCase();
+  var file = fileNamed(papers(), 'PAPER-' + code + '.json');
+  if (!file) return { ok: false, error: 'not-found' };
+  var rec = readJson(file);
+  rec.paper.id = code;
+  return { ok: true, paper: rec.paper };
+}
+
+function listPapers() {
+  var out = [], it = papers().getFiles();
+  while (it.hasNext()) {
+    var f = it.next();
+    if (f.getName().indexOf('PAPER-') !== 0) continue;
+    try {
+      var rec = readJson(f);
+      out.push({
+        code: rec.code,
+        title: rec.title,
+        created: rec.created,
+        mins: rec.paper.mins,
+        format: rec.paper.format,
+        texts: (rec.paper.texts || []).length,
+        submissions: countSubmissions(rec.code)
+      });
+    } catch (err) {}
+  }
+  out.sort(function (a, b) { return (b.created || '').localeCompare(a.created || ''); });
+  return { ok: true, papers: out };
+}
+
+function deletePaper(req) {
+  var file = fileNamed(papers(), 'PAPER-' + String(req.code).toUpperCase() + '.json');
+  if (file) file.setTrashed(true);
+  return { ok: true };
+}
+
+/* ---------- submissions ---------- */
+function countSubmissions(code) {
+  var n = 0, it = scripts().getFiles();
+  while (it.hasNext()) {
+    if (it.next().getName().indexOf('SUB-' + code + '-') === 0) n++;
+  }
+  return n;
+}
+
+function saveSubmission(req) {
+  var code = String(req.code || 'NONE').toUpperCase();
+  var who  = ((req.candidate && (req.candidate.session || req.candidate.name)) || 'anon')
+               .replace(/[^A-Za-z0-9\-_]/g, '_').slice(0, 40);
+  var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
+  var record = {
+    code: code,
+    name: (req.candidate && req.candidate.name) || '',
+    session: (req.candidate && req.candidate.session) || '',
+    format: req.format,
+    answers: req.answers || [],
+    words: req.words,
+    incidents: req.incidents || [],
+    flags: (req.incidents || []).length,
+    timeLeft: req.timeLeft,
+    submittedAt: req.submittedAt || new Date().toISOString()
+  };
+  scripts().createFile('SUB-' + code + '-' + who + '-' + stamp + '.json',
+                       JSON.stringify(record), MimeType.PLAIN_TEXT);
+  saveReadableCopy(record, code, who, stamp);
+  return { ok: true };
+}
+
+/* A plain document per script, so you can mark without this app */
+function saveReadableCopy(record, code, who, stamp) {
+  try {
+    var html = '<h2>' + (record.name || 'Unnamed candidate') + '</h2>'
+      + '<p><b>Paper:</b> ' + code
+      + ' &nbsp; <b>Session:</b> ' + (record.session || '—')
+      + ' &nbsp; <b>Words:</b> ' + (record.words || 0)
+      + ' &nbsp; <b>Flags:</b> ' + record.flags + '</p><hr>';
+    (record.answers || []).forEach(function (a, i) {
+      html += '<h3>Question ' + (i + 1) + ' — ' + (a.question || '') + '</h3>' + (a.html || '');
+    });
+    if (record.incidents && record.incidents.length) {
+      html += '<hr><h3>Invigilation report</h3><ol>';
+      record.incidents.forEach(function (inc) {
+        html += '<li>' + (inc.label || '') + ' at ' + (inc.wall || '')
+             + ', ' + (inc.clock || '') + ' remaining.</li>';
+      });
+      html += '</ol>';
+    }
+    var blob = Utilities.newBlob(html, 'text/html',
+      'SUB-' + code + '-' + who + '-' + stamp + '.html');
+    scripts().createFile(blob);
+  } catch (err) {}
+}
+
+function listSubmissions(req) {
+  var filter = req.code ? String(req.code).toUpperCase() : null;
+  var out = [], it = scripts().getFiles();
+  while (it.hasNext()) {
+    var f = it.next();
+    var name = f.getName();
+    if (name.indexOf('SUB-') !== 0 || name.slice(-5) !== '.json') continue;
+    if (filter && name.indexOf('SUB-' + filter + '-') !== 0) continue;
+    try { out.push(readJson(f)); } catch (err) {}
+  }
+  out.sort(function (a, b) { return (b.submittedAt || '').localeCompare(a.submittedAt || ''); });
+  return { ok: true, items: out.slice(0, 200) };
+}`;
+
+$("#scriptCode").textContent = APPS_SCRIPT;
+$("#copyBake").addEventListener("click", () => {
+  copyText($("#bakeLine").textContent, "Line copied — paste it into both index.html files.");
+  $("#copyBake").textContent = "Copied";
+  setTimeout(() => $("#copyBake").textContent = "Copy", 2200);
+});
+$("#copyScript").addEventListener("click", () => {
+  copyText(APPS_SCRIPT, "Script copied — paste it into the Apps Script editor.");
+  $("#copyScript").textContent = "Copied";
+  setTimeout(() => $("#copyScript").textContent = "Copy", 2200);
+});
+
+/* ============================================================
+   9. BOOT
+   ============================================================ */
+renderComposer();
+refreshConnPill();
+if(!STORE) setTimeout(() => {
+  announce("Drive is not connected. Papers can still be shared as offline codes.");
+}, 400);
+</script>
+</body>
+</html>
